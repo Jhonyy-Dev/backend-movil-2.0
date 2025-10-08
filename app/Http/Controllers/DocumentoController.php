@@ -67,7 +67,7 @@ class DocumentoController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'usuario_id' => 'required|exists:user,id',
+            'usuario_id' => 'required|exists:users,id',
             'descripcion' => 'nullable',
             'archivo' => 'nullable|file|mimes:pdf,doc,docx,jpg,png'
         ]);

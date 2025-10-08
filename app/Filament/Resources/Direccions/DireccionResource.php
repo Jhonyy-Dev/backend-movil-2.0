@@ -19,7 +19,7 @@ class DireccionResource extends Resource
     protected static ?string $model = Direccion::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
-    protected static ?string $navigationLabel = 'Direcciones';
+    protected static ?string $navigationLabel = 'Direcciones Migracion';
 
     protected static ?string $recordTitleAttribute = 'Direccion';
 
