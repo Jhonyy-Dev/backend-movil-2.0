@@ -13,7 +13,7 @@ class NotificacionesController extends Controller
 {
     protected $firebaseService;
 
-    public function __construct(FirebaseService $firebaseService)
+    public function __construct(?FirebaseService $firebaseService = null)
     {
         $this->firebaseService = $firebaseService;
     }
@@ -25,7 +25,7 @@ class NotificacionesController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'user_id' => 'required|integer|exists:user,id',
+                'user_id' => 'required|integer|exists:users,id',
                 'fcm_token' => 'required|string|min:10'
             ]);
 
@@ -38,7 +38,7 @@ class NotificacionesController extends Controller
             }
 
             // Verificar si el usuario existe
-            $usuario = DB::table('user')->where('id', $request->user_id)->first();
+            $usuario = DB::table('users')->where('id', $request->user_id)->first();
             
             if (!$usuario) {
                 return response()->json([
@@ -61,7 +61,7 @@ class NotificacionesController extends Controller
             }
 
             // Actualizar token FCM del usuario
-            $updated = DB::table('user')
+            $updated = DB::table('users')
                 ->where('id', $request->user_id)
                 ->update([
                     'fcm_token' => $request->fcm_token
@@ -113,7 +113,7 @@ class NotificacionesController extends Controller
             $mesHoy = $hoy->month;
 
             // Buscar usuarios con cumpleaños hoy que tengan token FCM
-            $usuariosCumpleanos = DB::table('user')
+            $usuariosCumpleanos = DB::table('users')
                 ->whereRaw('DAY(fecha_nacimiento) = ?', [$diaHoy])
                 ->whereRaw('MONTH(fecha_nacimiento) = ?', [$mesHoy])
                 ->whereNotNull('fcm_token')
@@ -204,7 +204,7 @@ class NotificacionesController extends Controller
             }
 
             // Obtener tokens FCM de los usuarios
-            $usuarios = DB::table('user')
+            $usuarios = DB::table('users')
                 ->whereIn('id', $request->user_ids)
                 ->whereNotNull('fcm_token')
                 ->where('fcm_token', '!=', '')

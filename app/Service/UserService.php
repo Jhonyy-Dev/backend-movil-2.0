@@ -1,5 +1,5 @@
 <?php 
-namespace App\service;
+namespace App\Service;
 
 use Illuminate\Support\Str;
 use App\Models\User;
