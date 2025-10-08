@@ -15,7 +15,6 @@ return new class extends Migration
             $table->id();
             $table->string('titulo');
             $table->text('mensaje');
-            $table->string('tipo')->nullable();
             $table->boolean('enviada')->default(false);
             $table->dateTime('fecha_envio')->nullable();
             $table->timestamps();

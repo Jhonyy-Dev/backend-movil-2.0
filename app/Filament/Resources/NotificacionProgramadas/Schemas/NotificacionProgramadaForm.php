@@ -45,9 +45,6 @@ class NotificacionProgramadaForm
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
-                Select::make('tipo')
-                    ->options(['medico' => 'Medico', 'migratorio' => 'Migratorio'])
-                    ->required(),
                
             ]);
     }

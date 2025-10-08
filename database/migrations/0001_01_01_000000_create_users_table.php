@@ -25,8 +25,9 @@ return new class extends Migration
             $table->string('imagen_url')->nullable();
             $table->string('direccion')->nullable();
             $table->text('fcm_token')->nullable();
+            $table->boolean('medical')->nullable()->default(false);
+            $table->boolean('migracion')->nullable()->default(false);
             
-
             $table->rememberToken();
             $table->timestamps();
         });
