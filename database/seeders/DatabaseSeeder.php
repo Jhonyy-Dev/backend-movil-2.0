@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             'codigo_referido' => '123456',
             'numero_referido' => '0',
             'rol' => 'admin',
+            'medical' => true,
+            'migracion' => true,
         ]);
 
         Categoria::create([

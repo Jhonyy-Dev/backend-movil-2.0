@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Artisan;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -111,4 +113,35 @@ Route::get('/fix-categorias-imagenes', function () {
     }
     
     echo "</pre>";
+});
+
+
+
+
+
+Route::get('/clear-cache', function () {
+    \Artisan::call('optimize:clear');
+    return 'Cache cleared!';
+});
+
+
+
+Route::get('/storage-link', function () {
+    // ruta completa a la carpeta storage/app/public
+    $target = base_path('storage/app/public');
+
+    // ruta completa donde se creará el enlace (public/storage)
+    $link = base_path('public/storage');
+
+    if (!file_exists($target)) {
+        return "<h3>❌ No existe la carpeta destino: $target</h3>";
+    }
+
+    if (file_exists($link)) {
+        return '<h3>⚠️ Ya existe el enlace o carpeta en /public/storage.</h3>';
+    }
+
+    symlink($target, $link);
+
+    return '<h3>✅ Enlace simbólico creado correctamente en public/storage.</h3>';
 });
