@@ -37,6 +37,10 @@ class CreateUser extends CreateRecord
         $data['numero_referido'] = 0;
         $data['rol'] = 'cliente';
 
+        $data['medical']  = in_array('medical', $data['opciones'] ?? []) ? true : false;
+        $data['migracion'] = in_array('migracion', $data['opciones'] ?? []) ? true : false;
+        
+        unset($data['opciones']);
         return $data;
     }
 

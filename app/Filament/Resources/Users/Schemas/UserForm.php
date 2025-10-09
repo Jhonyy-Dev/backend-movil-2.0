@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
-use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\DatePicker;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rule;
 
 class UserForm
 {
@@ -16,13 +19,14 @@ class UserForm
                     ->label('Nombre')
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email ')
+                    ->label('Email')
                     ->unique()
                     ->email()
                     ->required(),
                 TextInput::make('password')
                     ->label('Contraseña')
                     ->password()
+                    ->minLength(8)
                     ->visibleOn('create')
                     ->required(),
                 DatePicker::make('fecha_nacimiento')
@@ -35,6 +39,19 @@ class UserForm
                     ->label('Codigo de referido'),
                 TextInput::make('direccion')
                     ->label('Direccion'),
-            ]);
+
+
+                CheckboxList::make('opciones')
+                    ->label('login para')
+                    ->options([
+                        'medical' => 'Medical',
+                        'migracion' => 'Migracion',
+                    ])
+                    ->required()
+                    ->rules(['required', 'min:1']),
+                
+
+          ]);
+           
     }
 }

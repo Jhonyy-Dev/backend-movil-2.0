@@ -13,7 +13,8 @@ class AuthController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
+            'tipo' => 'nullable'
         ]);
 
         $user = user::where('email', $request->email)->first();
@@ -29,6 +30,18 @@ class AuthController extends Controller
         } else {
             $user['imagen_ruta'] = null;
         }
+
+        if ($request->tipo === 'medical' && ! $user->medical) {
+            return response()->json([
+                'mensaje' => 'No estás autorizado para acceder al sistema médico.',
+            ], 403);
+        }
+        if ($request->tipo === 'migracion' && ! $user->migracion) {
+            return response()->json([
+                'mensaje' => 'No estás autorizado para acceder al sistema de migración.',
+            ], 403);
+        }
+
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
