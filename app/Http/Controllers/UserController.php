@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Service\DocumentoService;
 use App\Models\HistorialReferido;
-use App\service\UserService;
+use App\Service\UserService;
 
 
 class UserController extends Controller

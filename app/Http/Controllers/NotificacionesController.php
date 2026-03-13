@@ -190,7 +190,7 @@ class NotificacionesController extends Controller
         try {
             $validator = Validator::make($request->all(), [
                 'user_ids' => 'required|array',
-                'user_ids.*' => 'integer|exists:user,id',
+                'user_ids.*' => 'integer|exists:users,id',
                 'titulo' => 'required|string|max:255',
                 'mensaje' => 'required|string|max:1000'
             ]);
