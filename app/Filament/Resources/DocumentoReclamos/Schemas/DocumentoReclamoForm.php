@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\DocumentoReclamos\Schemas;
 
 use App\Models\User;
+use Illuminate\Support\Str;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
@@ -21,7 +22,7 @@ class DocumentoReclamoForm
                 FileUpload::make('documento')
                     ->label('documento')
                     ->disk('public')
-                    ->directory('documentos_reclamos')
+                    ->directory(fn () => 'documentos_reclamos/' . Str::random(20)) // evita que dos archivos con el mismo nombre se pisen
                     ->visibility('public')
                     ->preserveFilenames()
                     ->required()

@@ -6,7 +6,7 @@ use App\Filament\Resources\Users\UserResource;
 use Filament\Resources\Pages\CreateRecord;
 use App\Models\User;
 use Filament\Notifications\Notification;
-use App\service\UserService;
+use App\Service\UserService;
 use App\Models\HistorialReferido;
 
 class CreateUser extends CreateRecord

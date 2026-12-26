@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TarjetaDigital;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class TarjetaDigitalController extends Controller
 {
@@ -12,7 +12,7 @@ class TarjetaDigitalController extends Controller
     {
         $user = Auth::user();
         $tarjetasDigitales = TarjetaDigital::where('usuario_id', $user->id)->get()->map(function ($item) {
-            $item->imagen = url(Storage::url($item->imagen));
+            $item->imagen = URL::temporarySignedRoute('tarjeta-digital', now()->addHour(), ['tarjeta' => $item->id]);
             return $item;
         });
 

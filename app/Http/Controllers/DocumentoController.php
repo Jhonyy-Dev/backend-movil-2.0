@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\Documento;
 use App\Service\DocumentoService;
+use Illuminate\Support\Str;
 
 
 class DocumentoController extends Controller
@@ -35,7 +36,7 @@ class DocumentoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'archivo' => 'required|file|mimes:pdf,doc,docx,jpg,png',
+            'archivo' => 'required|file|mimes:pdf,doc,docx,jpg,png|extensions:pdf,doc,docx,jpg,jpeg,png',
             'descripcion' => 'nullable',
         ]);
 
@@ -59,7 +60,12 @@ class DocumentoController extends Controller
 
     public function show($id)
     {
-        $documento = Documento::find($id);
+        $documento = Documento::where('usuario_id', Auth::id())->find($id);
+
+        if (!$documento) {
+            return response()->json(['error' => 'Documento no encontrado'], 404);
+        }
+
         return response()->json($documento);
     }
 
@@ -67,20 +73,17 @@ class DocumentoController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'usuario_id' => 'required|exists:users,id',
             'descripcion' => 'nullable',
-            'archivo' => 'nullable|file|mimes:pdf,doc,docx,jpg,png'
+            'archivo' => 'nullable|file|mimes:pdf,doc,docx,jpg,png|extensions:pdf,doc,docx,jpg,jpeg,png'
         ]);
 
-        $documento = Documento::find($id);
+        $documento = Documento::where('usuario_id', Auth::id())->find($id);
 
         if (!$documento) {
             return response()->json(['error' => 'Documento no encontrado'], 404);
         }
 
         if ($request->hasFile('archivo')) {
-            DocumentoService::eliminarDocumento('documentos', $documento->nombre_documentos);
-
             $archivo = $request->file('archivo');
             $documentoInfo = $this->guardarDocumento($archivo);
 
@@ -89,7 +92,6 @@ class DocumentoController extends Controller
             $documento->tamaño = $documentoInfo['tamaño'];
         }
 
-        $documento->usuario_id = $request->usuario_id;
         $documento->descripcion = $request->descripcion;
         $documento->save();
 
@@ -98,13 +100,11 @@ class DocumentoController extends Controller
 
     public function destroy($id)
     {
-        $documento = Documento::find($id);
+        $documento = Documento::where('usuario_id', Auth::id())->find($id);
 
         if (!$documento) {
             return response()->json(['error' => 'Documento no encontrado'], 404);
         }
-
-        DocumentoService::eliminarDocumento('documentos', $documento->nombre_documentos);
 
         $documento->delete();
 
@@ -113,15 +113,19 @@ class DocumentoController extends Controller
 
     private function guardarDocumento($archivo)
     {
-        $nombreArchivo = $archivo->getClientOriginalName();
         $extension = $archivo->getClientOriginalExtension();
+        // El nombre lo elige el cliente y se muestra en el panel: solo letras, números y signos sencillos.
+        $nombre = preg_replace('/[^\pL\pM\pN ._()-]+/u', '_', pathinfo($archivo->getClientOriginalName(), PATHINFO_FILENAME));
+        $nombreArchivo = (Str::limit(trim((string) $nombre, ' .'), 60, '') ?: 'documento') . '.' . strtolower($extension);
         $tamañoArchivo = $archivo->getSize();
         $tamañoFormateado = DocumentoService::formatSizeUnits($tamañoArchivo);
 
-        $archivo->storeAs('documentos', $nombreArchivo, 'public');
+        // Carpeta única: dos usuarios pueden subir archivos con el mismo nombre.
+        $carpeta = 'documentos/' . Str::random(20);
+        $archivo->storeAs($carpeta, $nombreArchivo, 'public');
 
         return [
-            'nombre' => 'documentos/' . $nombreArchivo,
+            'nombre' => $carpeta . '/' . $nombreArchivo,
             'tipo' => strtoupper($extension),
             'tamaño' => $tamañoFormateado
         ];

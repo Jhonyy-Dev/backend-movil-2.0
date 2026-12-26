@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 
 class AuthController extends Controller
@@ -54,12 +53,14 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $user = Auth::user();
-
-        $user = user::where('id', $user->id)->first();
+        $user = $request->user();
 
         if ($user) {
-            $user->tokens()->delete();
+            // Este teléfono deja de recibir las notificaciones de la cuenta; los demás siguen igual.
+            if ($request->filled('fcm_token') && $request->input('fcm_token') === $user->fcm_token) {
+                $user->forceFill(['fcm_token' => null])->save();
+            }
+            $user->currentAccessToken()->delete();
             return response()->json(['mensaje' => 'Sesion cerrada con exito'], 200);
         }
 

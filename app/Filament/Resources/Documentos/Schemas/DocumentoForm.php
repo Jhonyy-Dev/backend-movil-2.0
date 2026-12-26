@@ -7,6 +7,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Filament\Forms\Components\FileUpload;
 
 class DocumentoForm
@@ -23,7 +24,7 @@ class DocumentoForm
                 FileUpload::make('nombre_documentos')
                     ->label('documento')
                     ->disk('public')
-                    ->directory('documentos')
+                    ->directory(fn () => 'documentos/' . Str::random(20)) // evita que dos archivos con el mismo nombre se pisen
                     ->visibility('public')
                     ->preserveFilenames()
                     ->required()

@@ -164,7 +164,6 @@ class FirebaseService
             Log::info('Notificación FCM v1 enviada', [
                 'success_count' => $successCount,
                 'failure_count' => $failureCount,
-                'titulo' => $titulo,
                 'errors' => $errors
             ]);
 
@@ -181,7 +180,6 @@ class FirebaseService
         } catch (Exception $e) {
             Log::error('Error enviando notificación FCM v1', [
                 'error' => $e->getMessage(),
-                'titulo' => $titulo,
                 'tokens_count' => count($tokens ?? [])
             ]);
 

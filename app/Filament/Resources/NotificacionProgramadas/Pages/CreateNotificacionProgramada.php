@@ -30,7 +30,6 @@ class CreateNotificacionProgramada extends CreateRecord
             Log::info('AfterCreate - Notificación creada', [
                 'notificacion_id' => $notificacion->id,
                 'usuarios_ids' => $usuariosIds,
-                'titulo' => $notificacion->titulo
             ]);
             
             // Verificar que tenemos usuarios
@@ -87,7 +86,6 @@ class CreateNotificacionProgramada extends CreateRecord
                     
                     Log::info('Notificación programada enviada exitosamente', [
                         'notificacion_id' => $notificacion->id,
-                        'titulo' => $notificacion->titulo,
                         'usuarios_count' => count($tokens),
                         'success' => $successCount,
                         'failures' => $failureCount

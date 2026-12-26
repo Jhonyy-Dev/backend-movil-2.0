@@ -6,6 +6,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Schema;
 use App\Models\User;
+use Illuminate\Support\Str;
 
 class TarjetaDigitalForm
 {
@@ -21,7 +22,7 @@ class TarjetaDigitalForm
                 FileUpload::make('imagen')
                     ->label('imagen')
                     ->disk('public')
-                    ->directory('tarjeta_digital')
+                    ->directory(fn () => 'tarjeta_digital/' . Str::random(20)) // evita que dos archivos con el mismo nombre se pisen
                     ->visibility('public')
                     ->preserveFilenames()
                     ->image()

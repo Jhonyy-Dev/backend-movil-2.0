@@ -54,7 +54,7 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => ['daily'], // Rota cada día y borra a los 14: lo promete la política de privacidad.
             'ignore_exceptions' => false,
         ],
 

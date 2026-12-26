@@ -2,6 +2,8 @@
 
 namespace App\Service;
 
+use Illuminate\Support\Str;
+
 class DocumentoService
 {
 
@@ -24,6 +26,8 @@ class DocumentoService
 
     public static function eliminarDocumento($carpeta,$nombreDocumento)
     {
+        // En la base de datos la ruta ya incluye la carpeta ("documentos/archivo.pdf").
+        $nombreDocumento = Str::after($nombreDocumento, $carpeta . '/');
         $rutaDocumento = storage_path("app/public/{$carpeta}/{$nombreDocumento}");
         if (file_exists($rutaDocumento)) {
             unlink($rutaDocumento);

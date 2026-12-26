@@ -24,10 +24,19 @@ class HistorialMedicoController extends Controller
 
     public function descargar($id)
     {
-        $historialMedico = HistorialMedico::find($id);
+        $historialMedico = HistorialMedico::where('usuario_id', Auth::id())->find($id);
+
+        if (!$historialMedico) {
+            return response()->json(['mensaje' => 'No se encontró el documento o no pertenece al usuario.'], 404);
+        }
+
         $ruta = storage_path("app/public/{$historialMedico->documento}");
 
-        return response()->download($ruta, $historialMedico->documento);
+        if (!file_exists($ruta)) {
+            return response()->json(['mensaje' => 'El archivo no existe en el servidor.'], 404);
+        }
+
+        return response()->download($ruta, basename($historialMedico->documento));
     }
 
 

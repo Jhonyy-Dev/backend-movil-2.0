@@ -32,7 +32,7 @@ class DocumentoReclamosTable
                 ->icon('heroicon-o-eye')
                 ->modalHeading('Vista previa del Documento')
                 ->modalContent(function ($record) {
-                    $url = Storage::url($record->documento);
+                    $url = e(Storage::url($record->documento)); // el nombre lo elige el cliente
                     return new HtmlString("
                         <div style='width:100%; height:80vh;'>
                             <iframe src='{$url}' style='width:100%; height:100%;' frameborder='0'></iframe>

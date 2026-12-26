@@ -12,7 +12,7 @@ class CitaController extends Controller
 {
     public function index()
     {
-        $citas = Cita::with('usuario:id,name,email')->get();
+        $citas = Cita::with('usuario:id,name,email')->where('usuario_id', Auth::id())->get();
 
         return response()->json($citas);
     }
@@ -20,7 +20,6 @@ class CitaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'usuario_id' => 'required|exists:users,id',
             'fecha_cita' => 'required|date',
             'hora_cita' => 'required',
             'sede' => 'nullable',
@@ -30,7 +29,7 @@ class CitaController extends Controller
             'categoria_id' => 'nullable',
         ]);
 
-        $citaExistente = Cita::where('usuario_id', $request->usuario_id)
+        $citaExistente = Cita::where('usuario_id', Auth::id())
             ->where('fecha_cita', $request->fecha_cita)
             ->where('hora_cita', $request->hora_cita)
             ->first();
@@ -41,10 +40,13 @@ class CitaController extends Controller
             ], 409);
         }
 
-        $cita = Cita::create($request->all());
+        $cita = Cita::create([
+            ...$request->only(['fecha_cita', 'hora_cita', 'sede', 'nota', 'asunto', 'estado', 'categoria_id']),
+            'usuario_id' => Auth::id(),
+        ]);
 
         HistorialCita::create([
-            'usuario_id' => $request->usuario_id,
+            'usuario_id' => Auth::id(),
             'cita_id' => $cita->id,
         ]);
 
@@ -53,7 +55,11 @@ class CitaController extends Controller
 
     public function show($id)
     {
-        $cita = Cita::with('usuario:id,name,email')->find($id);
+        $cita = Cita::with('usuario:id,name,email')->where('usuario_id', Auth::id())->find($id);
+
+        if (! $cita) {
+            return response()->json(['message' => 'Cita no encontrada'], 404);
+        }
 
         return response()->json($cita);
     }
@@ -61,7 +67,6 @@ class CitaController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'usuario_id' => 'required|exists:users,id',
             'fecha_cita' => 'required',
             'hora_cita' => 'required',
             'sede' => 'required',
@@ -70,15 +75,13 @@ class CitaController extends Controller
             'estado' => 'required',
         ]);
 
-        $cita = Cita::find($id);
+        $cita = Cita::where('usuario_id', Auth::id())->find($id);
 
-        $cita->update($request->all());
+        if (! $cita) {
+            return response()->json(['message' => 'Cita no encontrada'], 404);
+        }
 
-        $historial_cita = HistorialCita::where('cita_id', $id)->first();
-
-        $historial_cita->update([
-            'usuario_id' => $request->usuario_id,
-        ]);
+        $cita->update($request->only(['fecha_cita', 'hora_cita', 'sede', 'nota', 'asunto', 'estado', 'categoria_id']));
 
         return response()->json($cita, 200);
     }
@@ -96,7 +99,7 @@ class CitaController extends Controller
 
     public function destroy($id)
     {
-        $cita = Cita::find($id);
+        $cita = Cita::where('usuario_id', Auth::id())->find($id);
 
         if (! $cita) {
             return response()->json(['message' => 'Cita no encontrada'], 404);

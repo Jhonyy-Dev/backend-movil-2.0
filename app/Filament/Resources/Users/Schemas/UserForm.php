@@ -27,8 +27,9 @@ class UserForm
                     ->label('Contraseña')
                     ->password()
                     ->minLength(8)
-                    ->visibleOn('create')
-                    ->required(),
+                    ->required(fn (string $operation) => $operation === 'create')
+                    ->dehydrated(fn (?string $state) => filled($state))
+                    ->helperText(fn (string $operation) => $operation === 'edit' ? 'Déjala vacía para no cambiarla.' : null),
                 DatePicker::make('fecha_nacimiento')
                     ->label('Fecha de nacimiento'),
                 TextInput::make('telefono')

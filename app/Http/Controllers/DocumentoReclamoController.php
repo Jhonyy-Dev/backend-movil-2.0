@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\DocumentoReclamo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class DocumentoReclamoController extends Controller
 {
@@ -37,7 +36,7 @@ class DocumentoReclamoController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'documento' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:2048',
+            'documento' => 'required|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:10240',
         ]);
 
         $user = Auth::user();
@@ -59,10 +58,10 @@ class DocumentoReclamoController extends Controller
    
     public function destroy($id)
     {
-        $documento = DocumentoReclamo::find($id);
+        $documento = DocumentoReclamo::where('usuario_id', Auth::id())->find($id);
 
-        if (Storage::disk('public')->exists($documento->documento)) {
-            Storage::disk('public')->delete($documento->documento);
+        if (!$documento) {
+            return response()->json(['mensaje' => 'Documento no encontrado'], 404);
         }
 
         $documento->delete();

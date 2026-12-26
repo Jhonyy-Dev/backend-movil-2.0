@@ -25,7 +25,6 @@ class NotificacionesController extends Controller
     {
         try {
             $validator = Validator::make($request->all(), [
-                'user_id' => 'required|integer|exists:users,id',
                 'fcm_token' => 'required|string|min:10'
             ]);
 
@@ -37,20 +36,19 @@ class NotificacionesController extends Controller
                 ], 400);
             }
 
-            // Verificar si el usuario existe
-            $usuario = DB::table('users')->where('id', $request->user_id)->first();
-            
-            if (!$usuario) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Usuario no encontrado'
-                ], 404);
-            }
+            // Siempre el usuario de la sesión: nadie puede registrar su teléfono en la cuenta de otro.
+            $usuario = $request->user();
+
+            // Un teléfono pertenece a una sola cuenta: la última que inició sesión en él.
+            DB::table('users')
+                ->where('fcm_token', $request->fcm_token)
+                ->where('id', '!=', $usuario->id)
+                ->update(['fcm_token' => null]);
 
             // Verificar si el token ya es el mismo
             if ($usuario->fcm_token === $request->fcm_token) {
                 Log::info('Token FCM ya está actualizado', [
-                    'user_id' => $request->user_id,
+                    'user_id' => $usuario->id,
                     'token_preview' => substr($request->fcm_token, 0, 20) . '...'
                 ]);
 
@@ -62,14 +60,14 @@ class NotificacionesController extends Controller
 
             // Actualizar token FCM del usuario
             $updated = DB::table('users')
-                ->where('id', $request->user_id)
+                ->where('id', $usuario->id)
                 ->update([
                     'fcm_token' => $request->fcm_token
                 ]);
 
             if ($updated) {
                 Log::info('Token FCM registrado', [
-                    'user_id' => $request->user_id,
+                    'user_id' => $usuario->id,
                     'token_preview' => substr($request->fcm_token, 0, 20) . '...'
                 ]);
 
@@ -79,7 +77,7 @@ class NotificacionesController extends Controller
                 ]);
             } else {
                 Log::warning('Token FCM no se pudo actualizar', [
-                    'user_id' => $request->user_id,
+                    'user_id' => $usuario->id,
                     'token_preview' => substr($request->fcm_token, 0, 20) . '...'
                 ]);
                 
@@ -92,7 +90,7 @@ class NotificacionesController extends Controller
         } catch (\Exception $e) {
             Log::error('Error registrando token FCM', [
                 'error' => $e->getMessage(),
-                'user_id' => $request->user_id ?? null
+                'user_id' => $request->user()?->id
             ]);
 
             return response()->json([
@@ -177,7 +175,7 @@ class NotificacionesController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error verificando cumpleaños: ' . $e->getMessage()
+                'message' => 'Error verificando cumpleaños'
             ], 500);
         }
     }
@@ -187,6 +185,13 @@ class NotificacionesController extends Controller
      */
     public function enviarNotificacionManual(Request $request)
     {
+        if ($request->user()?->rol !== 'admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'No autorizado'
+            ], 403);
+        }
+
         try {
             $validator = Validator::make($request->all(), [
                 'user_ids' => 'required|array',

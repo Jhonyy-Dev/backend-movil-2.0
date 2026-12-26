@@ -15,25 +15,30 @@ use App\Http\Controllers\NotificacionesController;
 use App\Http\Controllers\HistorialMedicoController;
 use App\Http\Controllers\TarjetaDigitalController;
 use App\Http\Controllers\PortadaEditableController;
+use App\Http\Controllers\ReporteIaController;
 
 
 Route::get('/user', [UserController::class, 'user'])->middleware('auth:sanctum');
 Route::post('/actualizarPerfil', [UserController::class, 'actualizarPerfil'])->middleware('auth:sanctum');
-Route::post('/registrarUsuario', [UserController::class, 'registrarUsuario']);
+Route::post('/registrarUsuario', [UserController::class, 'registrarUsuario'])->middleware('throttle:registro');
 
-Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login')->middleware('throttle:login');
 Route::post('/loginAdmin', [AuthController::class, 'loginAdmin']);
 
 Route::resource('/categoria', CategoriaController::class)->only(['index']);
 
 Route::post('/validarCodigoReferido/{codigo}', [RestablecerClaveController::class, 'validarCodigoReferido']);
 
-Route::middleware('auth:sanctum')->group(function () {
-
-    Route::post('/actualizarContraseña', [UserController::class, 'actualizarContraseña']);
+// Quien olvidó su contraseña no tiene sesión: van fuera de auth:sanctum, con límite de intentos.
+Route::middleware('throttle:10,1')->group(function () {
     Route::post('/recuperar-clave', [RestablecerClaveController::class, 'restablecerClave']);
     Route::post('/validar-codigo', [RestablecerClaveController::class, 'validarCodigo']);
     Route::post('/cambiar-clave', [RestablecerClaveController::class, 'cambiarClave']);
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post('/actualizarContraseña', [UserController::class, 'actualizarContraseña']);
     Route::resource('/citas', CitaController::class);
     Route::get('citasUsuarios', [CitaController::class, 'citasUsuarios']);
     
@@ -60,18 +65,21 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/portadaEditable', [PortadaEditableController::class, 'index']);
 
+    Route::post('/reportarRespuestaIA', [ReporteIaController::class, 'store'])->middleware('throttle:20,1');
+
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/eliminarCuenta', [UserController::class, 'eliminarCuenta'])->middleware('throttle:6,1');
 
 });
 
 
-Route::post('/fcm/registrar-token', [NotificacionesController::class, 'registrarToken']);
+Route::post('/fcm/registrar-token', [NotificacionesController::class, 'registrarToken'])->middleware('auth:sanctum');
 
 // Verificar cumpleaños (para cron job)
 Route::post('/fcm/verificar-cumpleanos', [NotificacionesController::class, 'verificarCumpleanos']);
 
-// Enviar notificación manual (para panel admin)
-Route::post('/fcm/enviar-notificacion', [NotificacionesController::class, 'enviarNotificacionManual']);
+// Enviar notificación manual (solo administradores)
+Route::post('/fcm/enviar-notificacion', [NotificacionesController::class, 'enviarNotificacionManual'])->middleware('auth:sanctum');
 
 
 

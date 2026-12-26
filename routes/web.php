@@ -4,15 +4,39 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\UserController;
+use App\Models\TarjetaDigital;
 
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+Route::view('/politica-de-privacidad', 'politica-de-privacidad')->name('politica-de-privacidad');
+
+// Google Play pide una página pública para eliminar la cuenta sin tener la app instalada.
+Route::view('/eliminar-cuenta', 'eliminar-cuenta')->name('eliminar-cuenta');
+Route::post('/eliminar-cuenta', [UserController::class, 'eliminarCuentaWeb'])->middleware('throttle:eliminar-cuenta');
+
+// Los documentos de los clientes no son públicos: el panel los muestra solo al administrador.
+// Las imágenes (categorías y fotos de perfil) las sirve el servidor web desde public/storage.
+Route::get('/storage/{archivo}', function (string $archivo) {
+    abort_unless(auth()->user()?->rol === 'admin' && Storage::disk('public')->exists($archivo), 404);
+
+    return Storage::disk('public')->response($archivo);
+})->where('archivo', '.*');
+
+// La app muestra la tarjeta con un enlace firmado que caduca (ver TarjetaDigitalController).
+Route::get('/tarjeta-digital/{tarjeta}', function (TarjetaDigital $tarjeta) {
+    abort_unless($tarjeta->imagen && Storage::disk('public')->exists($tarjeta->imagen), 404);
+
+    return Storage::disk('public')->response($tarjeta->imagen, null, ['Cache-Control' => 'private, no-store']);
+})->middleware('signed')->name('tarjeta-digital');
+
 // Ruta temporal para corregir imágenes de categorías
 Route::get('/fix-categorias-imagenes', function () {
-    
+    abort_unless(auth()->user()?->rol === 'admin', 404);
+
     echo "<h2>🔧 Actualización de Imágenes de Categorías</h2>";
     echo "<pre>";
     
@@ -120,6 +144,8 @@ Route::get('/fix-categorias-imagenes', function () {
 
 
 Route::get('/clear-cache', function () {
+    abort_unless(auth()->user()?->rol === 'admin', 404);
+
     \Artisan::call('optimize:clear');
     return 'Cache cleared!';
 });
@@ -127,6 +153,8 @@ Route::get('/clear-cache', function () {
 
 
 Route::get('/storage-link', function () {
+    abort_unless(auth()->user()?->rol === 'admin', 404);
+
     // ruta completa a la carpeta storage/app/public
     $target = base_path('storage/app/public');
 
